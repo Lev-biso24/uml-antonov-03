@@ -1,0 +1,22 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Dynamic>
+
+title Динамический вид C4: Запись на приём
+
+Person(patient, "Пациент")
+Container(web, "Портал пациента", "React")
+Container(api, "Backend API", "Kotlin")
+ContainerDb(db, "Основная БД", "PostgreSQL")
+ContainerQueue(bus, "Очередь событий", "RabbitMQ")
+Container(worker, "Сервис уведомлений", "Kotlin")
+
+RelIndex(1, patient, web, "Выбирает слот")
+RelIndex(2, web, api, "POST /appointments", "JSON/HTTPS")
+RelIndex(3, api, db, "Проверяет слот и пациента")
+RelIndex(4, api, db, "Создаёт приём")
+RelIndex(5, api, bus, "Публикует AppointmentCreated")
+RelIndex(6, bus, worker, "Доставляет событие")
+RelIndex(7, worker, patient, "Отправляет SMS")
+
+@enduml

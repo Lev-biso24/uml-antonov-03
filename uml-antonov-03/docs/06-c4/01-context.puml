@@ -1,0 +1,23 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Context>
+
+title Уровень 1 – System Context: ИС поликлиники
+
+Person(patient, "Пациент", "Записывается на приём, смотрит медкарту")
+Person(doctor, "Врач", "Проводит приём, выписывает направления")
+Person(reg, "Регистратор", "Помогает записать, прикрепить")
+
+System(polyclinic, "ИС поликлиники", "Прикрепление, запись, медкарта, направления")
+
+System_Ext(emias, "ЕМИАС", "Региональная шина здравоохранения")
+System_Ext(lab, "Лаборатория", "Приём направлений и выдача результатов")
+
+Rel(patient, polyclinic, "Записывается, отменяет", "HTTPS")
+Rel(doctor, polyclinic, "Ведёт приём", "HTTPS")
+Rel(reg, polyclinic, "Записывает пациентов", "HTTPS")
+Rel(polyclinic, emias, "Синхронизирует прикрепление", "HTTPS/OIDC")
+Rel(polyclinic, lab, "Отправляет направления", "HL7/FHIR")
+
+SHOW_LEGEND()
+@enduml

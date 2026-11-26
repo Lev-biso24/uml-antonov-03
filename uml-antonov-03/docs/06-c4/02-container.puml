@@ -1,0 +1,35 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Container>
+
+title Уровень 2 – Containers: ИС поликлиники
+
+Person(patient, "Пациент")
+Person(doctor, "Врач")
+Person(reg, "Регистратор")
+
+System_Boundary(pc, "ИС поликлиники") {
+  Container(web, "Портал пациента", "React", "Запись, просмотр медкарты")
+  Container(desktop, "АРМ Врача", "Desktop, C#", "Ведение приёма")
+  Container(api, "Backend API", "Kotlin / Spring Boot", "Бизнес-логика, REST")
+  Container(worker, "Сервис уведомлений", "Kotlin", "Напоминания, рассылки")
+  ContainerDb(db, "Основная БД", "PostgreSQL", "Пациенты, приёмы, медкарты, слоты")
+  ContainerQueue(bus, "Очередь событий", "RabbitMQ", "Доменные события")
+}
+
+System_Ext(emias, "ЕМИАС")
+System_Ext(lab, "Лаборатория")
+
+Rel(patient, web, "Использует", "HTTPS")
+Rel(doctor, desktop, "Использует")
+Rel(reg, web, "Использует", "HTTPS")
+Rel(web, api, "Вызывает", "JSON/HTTPS")
+Rel(desktop, api, "Вызывает", "JSON/HTTPS")
+Rel(api, db, "Читает и пишет", "JDBC")
+Rel(api, bus, "Публикует события", "AMQP")
+Rel(bus, worker, "Доставляет события", "AMQP")
+Rel(worker, emias, "Синхронизирует", "HTTPS")
+Rel(worker, lab, "Отправляет направления", "HL7/FHIR")
+
+SHOW_LEGEND()
+@enduml
