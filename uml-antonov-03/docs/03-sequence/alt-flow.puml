@@ -1,0 +1,38 @@
+@startuml
+!include ../../_style.puml
+!pragma layout smetana
+title UC2 «Записаться на приём»: исключения
+
+actor "Пациент" as patient
+participant "ВитринаЗаписи" as ui
+participant "СервисРасписания" as sched
+database "БД" as db
+queue "Очередь событий" as bus
+
+patient -> ui : записаться(слот)
+activate ui
+ui -> sched : проверитьИЗаписать(слот)
+activate sched
+
+alt слот уже занят
+  sched -> ui : отказ: слот занят
+else есть активный приём на это время
+  sched -> db : SELECT активные приёмы
+  db -> sched : приём существует
+  sched -> ui : отказ: у вас уже есть приём
+else пациент не прикреплён
+  sched -> ui : отказ: сначала прикрепитесь
+else всё в порядке
+  loop проверка правил
+    sched -> sched : проверитьПравило()
+  end
+  sched -> db : INSERT приём
+  db -> sched : id
+  sched ->> bus : AppointmentCreated (async)
+  sched -> ui : талон
+end
+
+deactivate sched
+ui -> patient : результат
+deactivate ui
+@enduml

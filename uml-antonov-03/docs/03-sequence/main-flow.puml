@@ -1,0 +1,37 @@
+@startuml
+!include ../../_style.puml
+!pragma layout smetana
+title UC2 «Записаться на приём»: основной сценарий
+
+actor "Пациент" as patient
+participant "ВитринаЗаписи" as ui
+participant "СервисРасписания" as sched
+database "БД" as db
+
+patient -> ui : выбрать врача и слот
+activate ui
+ui -> sched : запросить свободные слоты
+activate sched
+sched -> db : SELECT слоты
+db -> sched : список слотов
+sched -> ui : слоты
+deactivate sched
+
+patient -> ui : подтвердить запись
+ui -> sched : создать приём
+activate sched
+sched -> db : INSERT приём
+db -> sched : id
+sched -> db : UPDATE слот (заблокирован=true)
+db -> sched : ok
+
+opt слот свободен
+  sched -> ui : приём создан
+else слот уже занят
+  sched -> ui : ошибка: слот занят
+end
+
+deactivate sched
+ui -> patient : талон
+deactivate ui
+@enduml

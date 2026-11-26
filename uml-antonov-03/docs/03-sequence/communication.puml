@@ -1,0 +1,15 @@
+@startuml
+!include ../../_style.puml
+!pragma layout smetana
+title Диаграмма коммуникации: Запись на приём
+
+object "<u>p : Пациент</u>" as patient
+object "<u>ui : ВитринаЗаписи</u>" as ui
+object "<u>sched : СервисРасписания</u>" as sched
+object "<u>db : БД</u>" as db
+
+patient -- ui : 1: записаться(слот) >
+ui -- sched : 2: создатьПриём(пациент, слот) >
+sched -- db : 2.1: сохранить(приём) >
+sched -- ui : 3: талон <
+@enduml

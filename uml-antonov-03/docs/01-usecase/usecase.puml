@@ -1,0 +1,48 @@
+@startuml
+!include ../../_style.puml
+!pragma layout smetana
+left to right direction
+
+actor "Пациент" as patient
+actor "Врач" as doctor
+actor "Регистратор" as reg
+actor "ЕМИАС" as emias <<system>>
+actor "Лаборатория" as lab <<system>>
+
+rectangle "ИС поликлиники" {
+  usecase "Прикрепиться к поликлинике" as UC1
+  usecase "Записаться на приём" as UC2
+  usecase "Отменить приём" as UC3
+  usecase "Перенести приём" as UC4
+  usecase "Провести приём" as UC5
+  usecase "Открыть электронную медкарту" as UC6
+  usecase "Выписать направление" as UC7
+  usecase "Заблокировать слот на время оплаты" as UC8
+  usecase "Уведомить пациента" as UC9
+  usecase "Встать в лист ожидания" as UC10
+}
+
+patient -- UC1
+patient -- UC2
+patient -- UC3
+patient -- UC4
+patient -- UC10
+doctor -- UC5
+doctor -- UC6
+doctor -- UC7
+reg -- UC1
+reg -- UC2
+
+UC2 ..> UC8 : <<include>>
+UC2 ..> UC9 : <<include>>
+UC10 .> UC2 : <<extend>>
+
+UC1 -- emias
+UC7 -- lab
+
+note right of UC2
+  Слот блокируется на 10 минут.
+  Если оплата/подтверждение не пришли —
+  блокировка снимается, слот возвращается.
+end note
+@enduml
