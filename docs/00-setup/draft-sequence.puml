@@ -1,0 +1,21 @@
+@startuml
+!include ../../_style.puml
+!pragma layout smetana
+
+actor Пациент as p
+participant "Витрина записи" as ui
+participant "Сервис расписания" as sched
+database "БД" as db
+
+p -> ui : выбрать врача и слот
+ui -> sched : запросить свободные слоты
+sched -> db : SELECT слоты
+db -> sched : список слотов
+sched -> ui : слоты
+p -> ui : подтвердить запись
+ui -> sched : создать приём
+sched -> db : INSERT приём
+db -> sched : ok
+sched -> ui : приём создан
+ui -> p : талон
+@enduml
