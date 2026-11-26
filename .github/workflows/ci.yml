@@ -19,6 +19,6 @@ jobs:
           distribution: 'temurin'
           
       - name: Generate PlantUML Diagrams
-        uses: grassedge/plantuml-action@v1.0.0
+        uses: holowinski/plantuml-action@v1.0.0
         with:
           args: -failfast2 docs/**/*.puml
